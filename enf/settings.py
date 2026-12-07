@@ -87,8 +87,6 @@ TEMPLATES = [
 WSGI_APPLICATION = 'enf.wsgi.application'
 
 
-
-# Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
 DATABASES = {
