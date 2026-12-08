@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}ШАУРМА ДЛЯ ДУШИ{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+    <script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #1A1A1A !important; color: #FFFFFF !important; }
+        h1, h2, h3, h4, p, span, a, label, div { color: inherit; }
+        .text-gray-900, .text-gray-800, .text-gray-700, .text-black { color: #FFFFFF !important; }
+        .text-gray-600, .text-gray-500, .text-gray-400 { color: #B8B8B8 !important; }
+        .bg-white, div[class*="bg-white"], #mobileMenu, #cart-container > div { background-color: #262626 !important; color: #FFFFFF !important; border-color: #383838 !important; }
+        input, select, textarea { background-color: #141414 !important; color: #FFFFFF !important; border: 1px solid #4A4A4A !important; border-radius: 8px !important; padding: 10px 14px !important; }
+        input:focus, select:focus, textarea:focus { border-color: #FFD000 !important; outline: none !important; box-shadow: 0 0 0 2px rgba(255, 208, 0, 0.25) !important; }
+        .btn-yellow { background-color: #FFD000 !important; color: #000000 !important; font-weight: 700 !important; border-radius: 8px !important; border: none !important; transition: all 0.2s ease-in-out !important; display: inline-flex; align-items: center; justify-content: center; }
+        .btn-yellow:hover { background-color: #FFE052 !important; box-shadow: 0 4px 15px rgba(255, 208, 0, 0.4) !important; }
+        .btn-yellow svg { stroke: #000000 !important; color: #000000 !important; }
+        header { background-color: #1A1A1A !important; border-bottom: 1px solid #2C2C2C !important; }
+        .nav-link { position: relative; transition: color 0.2s ease; }
+        .nav-link:hover::after, .nav-link.active::after { content: ''; position: absolute; bottom: -2px; left: 0; width: 100%; height: 2px; background-color: #FFD000; }
+        .mobile-menu { transform: translateX(-100%); transition: transform 0.3s ease-in-out; background-color: #262626 !important; }
+        .mobile-menu.open { transform: translateX(0); }
+        .hamburger span { display: block; width: 25px; height: 2px; background-color: #FFD000 !important; margin: 5px 0; transition: 0.3s; }
+        .overlay { opacity: 0; visibility: hidden; transition: all 0.3s ease-in-out; }
+        .overlay.active { opacity: 1; visibility: visible; }
+    </style>
+</head>
+<body class="bg-[#262626] text-white">
+    <div id="overlay" class="overlay fixed inset-0 bg-black bg-opacity-70 z-40 md:hidden"></div>
+
+    <div id="mobileMenu" class="mobile-menu fixed top-0 left-0 w-80 h-full z-50 md:hidden shadow-xl border-r border-[#383838]">
+        <div class="p-6">
+            <div class="flex justify-between items-center mb-8">
+                <h2 class="text-lg font-bold tracking-tight text-white">ШАУРМА <br><span class="text-[#FFD000]">ГОЛДА ПАНТЕРА</span></h2>
+                <button id="closeMenu" class="hamburger active"><span></span><span></span><span></span></button>
+            </div>
+            <nav class="space-y-6">
+                <a href="{% url 'main:index' %}" hx-get="{% url 'main:index' %}" hx-target="#main-content" hx-push-url="true" class="mobile-nav-link block text-lg font-medium text-white hover:text-[#FFD000] py-2 border-b border-[#383838]">ГЛАВНАЯ</a>
+                {% for category in categories %}
+                <a href="{% url 'main:catalog' category.slug %}" hx-get="{% url 'main:catalog' category.slug %}" hx-target="#main-content" hx-push-url="true" class="mobile-nav-link block text-lg font-medium text-white hover:text-[#FFD000] py-2 border-b border-[#383838] {% if current_category == category.slug %}active text-[#FFD000]{% endif %}">{{ category.name|upper }}</a>
+                {% endfor %}
+            </nav>
+        </div>
+    </div>
+
+    <header class="sticky top-0 z-30">
+        <div class="mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <button id="menuToggle" class="hamburger md:hidden"><span></span><span></span><span></span></button>
+                <div class="flex-shrink-0">
+                    <a href="{% url 'main:index' %}" hx-get="{% url 'main:index' %}" hx-target="#main-content" hx-push-url="true">
+                        <h1 class="text-sm sm:text-lg font-bold tracking-tight text-center text-white">ШАУРМА<br><span class="text-[#FFD000]">ГОЛДА ПАНТЕРА</span></h1>
+                    </a>
+                </div>
+                <nav class="hidden md:flex space-x-8">
+                    {% for category in categories %}
+                    <a href="{% url 'main:catalog' category.slug %}" hx-get="{% url 'main:catalog' category.slug %}" hx-target="#main-content" hx-push-url="true" class="nav-link text-sm font-medium text-white hover:text-[#FFD000] {% if current_category == category.slug %}active text-[#FFD000]{% endif %}">{{ category.name|upper }}</a>
+                    {% endfor %}
+                </nav>
+                <div class="hidden md:flex items-center space-x-6">
+                    <div class="relative" id="mobile-search-wrapper">
+                        <button id="mobile-search-toggle" hx-get="{% url 'main:catalog_all' %}?show_search=true" hx-target="#mobile-search-wrapper" hx-swap="innerHTML" class="text-sm font-medium uppercase text-white hover:text-[#FFD000]">ПОИСК</button>
+                    </div>
+                    {% if request.user.is_authenticated %}
+                        <a href="{% url 'users:profile' %}" class="text-sm font-medium text-white uppercase hover:text-[#FFD000]">АККАУНТ</a>
+                    {% else %}
+                        <a href="{% url 'users:login' %}" class="text-sm font-medium text-white uppercase hover:text-[#FFD000]">АККАУНТ</a>
+                    {% endif %}
+                    <a href="#" id="desktopCart" class="text-sm font-medium text-white hover:text-[#FFD000] bg-[#333333] px-3 py-1.5 rounded-lg border border-[#444]">КОРЗИНА</a>
+                </div>
+            </div>
+        </div>
+    </header>
+    <div id="cart-container"></div>
+    <div class="htmx-indicator fixed top-0 left-0 w-full h-1 bg-[#FFD000] z-50"></div>
+
+    <!-- Main Content -->
+    <div id="main-content">
+        {% block content %}
+
+        <main class="mx-auto px-4 sm:px-6 lg:px-8 py-8 max-w-7xl">
+            <div class="text-center py-12">
+                <h2 class="text-4xl sm:text-5xl font-extrabold tracking-tight text-white mb-6">ШАУРМА ГОЛДА ПАНТЕРА</h2>
+                <p class="text-lg text-gray-400 mb-12 max-w-2xl mx-auto">Выберите категорию из наших продуктов, чтобы насладиться лучшей шаурмой в городе.</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-3xl mx-auto mb-20">
+                    {% for category in categories %}
+                    <a href="{% url 'main:catalog' category.slug %}" hx-get="{% url 'main:catalog' category.slug %}" hx-target="#main-content" hx-push-url="true" class="group block p-10 bg-[#262626] border border-[#383838] hover:border-[#FFD000] rounded-xl transition-all duration-300 hover:shadow-[0_8px_30px_rgba(255,208,0,0.1)] relative overflow-hidden text-center">
+                        <div class="absolute top-0 right-0 -mr-8 -mt-8 w-24 h-24 bg-[#FFD000] opacity-0 group-hover:opacity-10 rounded-full transition-opacity duration-300"></div>
+                        <h3 class="text-2xl font-bold text-white group-hover:text-[#FFD000] transition-colors relative z-10">{{ category.name|upper }}</h3>
+                        <p class="text-sm text-gray-400 mt-2 relative z-10">Перейти в категорию &rarr;</p>
+                    </a>
+                    {% endfor %}
+                </div>
+
+                <div class="max-w-5xl mx-auto mt-12 w-full flex flex-col md:flex-row gap-6 items-start">
+
+                    <div class="flex-1 w-full">
+                        <h3 class="text-2xl font-bold text-white mb-6 uppercase text-left">Наши точки на карте</h3>
+                        <div id="map" class="w-full h-[500px] rounded-xl border border-[#383838] bg-[#262626] relative overflow-hidden"></div>
+                        <div id="no-points-msg" class="hidden text-center py-10 bg-[#262626] rounded-xl border border-[#383838]">
+                            <p class="text-gray-400">Точек рядом не найдено</p>
+                        </div>
+                    </div>
+
+
+                    <div class="w-full md:w-80 mt-10 md:mt-0 flex flex-col gap-6">
+
+                        <div id="closest-section">
+                            <h3 class="text-2xl font-bold text-[#FFD000] mb-6 uppercase text-left">Ближайшая к вам</h3>
+                            <div id="closest-point-container" class="bg-[#262626] p-6 rounded-xl border border-[#FFD000] text-left">
+                                <p id="closest-loading" class="text-gray-400 text-sm">Определяем местоположение...</p>
+                                <div id="closest-info" class="hidden">
+                                    <h4 id="closest-name" class="text-xl font-bold text-[#FFD000] mb-2 uppercase"></h4>
+                                    <p id="closest-address" class="text-gray-300 text-sm mb-2"></p>
+                                    <p id="closest-distance" class="text-gray-400 text-xs mb-1"></p>
+                                    <button onclick="showPointCardFromClosest()" class="btn-yellow w-full mt-4 py-2 text-xs uppercase">Подробнее</button>
+                                </div>
+                            </div>
+                        </div>
+
+
+                        <div id="point-card" class="hidden">
+                            <div class="bg-[#262626] p-6 rounded-xl border border-[#383838] text-left relative">
+                                <button onclick="closePointCard()" class="absolute top-4 right-4 text-gray-400 hover:text-white">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                                </button>
+                                <h4 id="card-name" class="text-xl font-bold text-[#FFD000] mb-2 uppercase pr-6"></h4>
+                                <p id="card-address" class="text-gray-300 text-sm mb-2"></p>
+                                <p id="card-hours" class="text-gray-400 text-xs mb-1"></p>
+                                <p id="card-phone" class="text-gray-400 text-xs"></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+        {% endblock %}
+    </div>
+
+    <script src="https://api-maps.yandex.ru/2.1/?apikey=65d83d9e-265c-45d1-bdd6-fc7f84bfd27a&lang=ru_RU" type="text/javascript"></script>
+
+    <script>
+        const locations = [
+            {% for loc in locations %}
+            {
+                id: {{ loc.id }},
+                name: "{{ loc.name }}",
+                address: "{{ loc.address }}",
+                lat: {{ loc.latitude }},
+                lon: {{ loc.longitude }},
+                hours: "{{ loc.working_hours|default:'' }}",
+                phone: "{{ loc.phone|default:'' }}"
+            }{% if not forloop.last %},{% endif %}
+            {% endfor %}
+        ];
+
+        let globalClosestLoc = null;
+
+        function showPointCard(loc) {
+            document.getElementById('card-name').textContent = loc.name;
+            document.getElementById('card-address').textContent = loc.address;
+            document.getElementById('card-hours').textContent = loc.hours ? `Режим работы: ${loc.hours}` : '';
+            document.getElementById('card-phone').textContent = loc.phone ? `Телефон: ${loc.phone}` : '';
+
+
+            document.getElementById('point-card').classList.remove('hidden');
+            document.getElementById('point-card').style.display = 'block';
+        }
+
+        function closePointCard() {
+
+            document.getElementById('point-card').classList.add('hidden');
+            document.getElementById('point-card').style.display = 'none';
+        }
+
+        function showPointCardFromClosest() {
+            if(globalClosestLoc) showPointCard(globalClosestLoc);
+        }
+
+        function calculateDistance(lat1, lon1, lat2, lon2) {
+            const R = 6371;
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLon = (lon2 - lon1) * Math.PI / 180;
+            const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                      Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                      Math.sin(dLon/2) * Math.sin(dLon/2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+            return R * c;
+        }
+
+        function findClosest(userLat, userLon) {
+            if (locations.length === 0) return null;
+            let closest = locations[0];
+            let minDist = calculateDistance(userLat, userLon, closest.lat, closest.lon);
+
+            locations.forEach(loc => {
+                const dist = calculateDistance(userLat, userLon, loc.lat, loc.lon);
+                if (dist < minDist) {
+                    minDist = dist;
+                    closest = loc;
+                }
+            });
+
+            if (minDist > 50) {
+                return null;
+            }
+            return { loc: closest, distance: minDist };
+        }
+
+        function initMap() {
+            if (typeof ymaps === 'undefined') return;
+            const mapContainer = document.getElementById('map');
+            if (!mapContainer) return;
+
+            if (window.myMap) window.myMap.destroy();
+
+            ymaps.ready(function () {
+                if (locations.length === 0) {
+                    mapContainer.style.display = 'none';
+                    const msg = document.getElementById('no-points-msg');
+                    if (msg) msg.classList.remove('hidden');
+                    return;
+                }
+
+                const startLat = locations.length > 0 ? locations[0].lat : 45.0355;
+                const startLon = locations.length > 0 ? locations[0].lon : 38.9753;
+
+                window.myMap = new ymaps.Map("map", {
+                    center: [startLat, startLon],
+                    zoom: 14,
+                    controls: ['zoomControl', 'geolocationControl']
+                });
+
+                locations.forEach(loc => {
+                    const placemark = new ymaps.Placemark([loc.lat, loc.lon], {
+                        hintContent: loc.name,
+                        balloonContent: ''
+                    }, { preset: 'islands#yellowFoodIcon' });
+
+                    placemark.events.add('click', function () {
+                        showPointCard(loc);
+                    });
+                    window.myMap.geoObjects.add(placemark);
+                });
+
+                // ГЕОЛОКАЦИЯ
+                if (navigator.geolocation) {
+                    navigator.geolocation.getCurrentPosition(
+                        function(position) {
+                            const userCoords = [position.coords.latitude, position.coords.longitude];
+
+                            const userPlacemark = new ymaps.Placemark(userCoords, {
+                                hintContent: 'Вы здесь',
+                                balloonContent: 'Ваше местоположение'
+                            }, { preset: 'islands#blueIcon' });
+                            window.myMap.geoObjects.add(userPlacemark);
+
+                            const closestData = findClosest(userCoords[0], userCoords[1]);
+                            if (closestData) {
+                                globalClosestLoc = closestData.loc;
+                                document.getElementById('closest-loading').classList.add('hidden');
+                                document.getElementById('closest-info').classList.remove('hidden');
+
+                                document.getElementById('closest-name').textContent = closestData.loc.name;
+                                document.getElementById('closest-address').textContent = closestData.loc.address;
+                                document.getElementById('closest-distance').textContent = `Примерно ${closestData.distance.toFixed(1)} км от вас`;
+                            } else {
+                                document.getElementById('closest-loading').classList.remove('hidden');
+                                document.getElementById('closest-loading').textContent = "Точек рядом не найдено";
+                                document.getElementById('closest-info').classList.add('hidden');
+                            }
+                        },
+                        function(error) {
+                            console.log("Геолокация запрещена.");
+                            document.getElementById('closest-loading').textContent = "Разрешите геолокацию, чтобы найти ближайшую точку.";
+                        }
+                    );
+                } else {
+                    document.getElementById('closest-loading').textContent = "Ваш браузер не поддерживает геолокацию.";
+                }
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', initMap);
+
+        document.body.addEventListener('htmx:afterSwap', function(event) {
+            if (event.detail.target.id === 'main-content') {
+                setTimeout(initMap, 100);
+            }
+        });
+    </script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const menuToggle = document.getElementById('menuToggle');
+            const closeMenu = document.getElementById('closeMenu');
+            const mobileMenu = document.getElementById('mobileMenu');
+            const overlay = document.getElementById('overlay');
+
+            function openMobileMenu() { mobileMenu.classList.add('open'); overlay.classList.add('active'); document.body.style.overflow = 'hidden'; }
+            function closeMobileMenu() { mobileMenu.classList.remove('open'); overlay.classList.remove('active'); document.body.style.overflow = ''; }
+
+            if(menuToggle) menuToggle.addEventListener('click', openMobileMenu);
+            if(closeMenu) closeMenu.addEventListener('click', closeMobileMenu);
+            if(overlay) overlay.addEventListener('click', closeMobileMenu);
+
+            document.addEventListener('htmx:afterRequest', function() { closeMobileMenu(); });
+
+            const desktopCart = document.getElementById('desktopCart');
+            const mobileCartHeader = document.getElementById('mobileCartHeader');
+
+            function openCart() {
+                htmx.ajax('GET', '{% url "cart:cart_modal" %}', {
+                    target: '#cart-container',
+                    swap: 'innerHTML'
+                });
+            }
+            if (desktopCart) desktopCart.addEventListener('click', function(e) { e.preventDefault(); openCart(); });
+            if (mobileCartHeader) mobileCartHeader.addEventListener('click', function(e) { e.preventDefault(); openCart(); });
+        });
+    </script>
+</body>
+</html>

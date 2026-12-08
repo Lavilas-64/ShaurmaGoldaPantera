@@ -1,0 +1,83 @@
+{% block content %}
+<main class="mx-auto px-4 sm:px-6 lg:px-8 py-8 max-w-7xl">
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 sm:mb-10 space-y-4 sm:space-y-0">
+        <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white uppercase">
+            {% if current_category %}
+                {{ current_category|upper }} GOLDA PANTERA
+            {% else %}
+                ВСЕ ПРОДУКТЫ
+            {% endif %}
+        </h2>
+        <button class="btn-yellow px-6 py-2.5 text-sm uppercase w-full sm:w-auto"
+                hx-get="{% if current_category %}{% url 'main:catalog' current_category %}{% else %}{% url 'main:catalog_all' %}{% endif %}?show_filters=true&color={{ filter_params.color|urlencode }}&min_price={{ filter_params.min_price|urlencode }}&max_price={{ filter_params.max_price|urlencode }}&size={{ filter_params.size|urlencode }}"
+                hx-target="#filter-modal-content"
+                hx-swap="innerHTML"
+                hx-on::after-request="document.getElementById('filter-modal').classList.remove('hidden')">
+            ФИЛЬТРЫ
+        </button>
+    </div>
+
+
+    <div id="filter-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 hidden">
+        <div id="filter-modal-content" class="bg-[#262626] border border-[#383838] rounded-xl max-w-md w-full mx-4 shadow-2xl overflow-hidden"></div>
+    </div>
+
+
+    {% if products %}
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+        {% for product in products %}
+        <div class="product-card group cursor-pointer bg-[#262626] rounded-xl overflow-hidden border border-transparent hover:border-[#FFD000]/30 hover:shadow-[0_8px_30px_rgba(255,208,0,0.1)] transition-all duration-300"
+             hx-get="{% url 'main:product_detail' product.slug %}"
+             hx-target="#main-content"
+             hx-push-url="true">
+
+
+            <div class="aspect-square overflow-hidden bg-[#1A1A1A] relative">
+                {% if product.main_image %}
+                    <img src="{{ product.main_image.url }}"
+                         alt="{{ product.name }}"
+                         class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-500 ease-out">
+                {% else %}
+                    <div class="w-full h-full flex items-center justify-center">
+                        <span class="text-gray-500 text-sm">Нет изображений</span>
+                    </div>
+                {% endif %}
+
+                <div class="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors duration-300"></div>
+            </div>
+
+
+            <div class="p-5 text-center flex flex-col justify-between h-[130px]">
+                <div>
+                    <h3 class="text-base font-bold text-white mb-1 uppercase tracking-wide group-hover:text-[#FFD000] transition-colors">{{ product.name }}</h3>
+                    <p class="text-xs text-gray-400 mb-2 uppercase">{{ product.color }}</p>
+                </div>
+                <p class="text-lg font-bold text-[#FFD000]">{{ product.price }} ₽</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-24 bg-[#262626] rounded-xl border border-[#383838]">
+        <svg class="mx-auto h-16 w-16 text-gray-600 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+        </svg>
+        <h3 class="text-2xl font-bold text-white mb-4 uppercase">Продукты не найдены</h3>
+        <p class="text-gray-400 mb-8 max-w-md mx-auto">
+            {% if current_category %}
+                В этой категории пока нет доступных продуктов, либо они закончились.
+            {% else %}
+                Продукты недоступны на данный момент.
+            {% endif %}
+        </p>
+        <a href="{% url 'main:index' %}"
+           hx-get="{% url 'main:index' %}"
+           hx-target="#main-content"
+           hx-push-url="true"
+           class="inline-block bg-[#FFD000] text-black px-8 py-3 text-sm font-bold uppercase rounded-lg hover:bg-[#FFE052] transition-all">
+            Вернуться на главную
+        </a>
+    </div>
+    {% endif %}
+</main>
+{% endblock %}
