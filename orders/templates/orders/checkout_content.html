@@ -1,0 +1,156 @@
+<div class="max-w-3xl mx-auto py-12 px-4 sm:px-6 lg:px-8">
+    <h2 class="text-3xl font-extrabold tracking-tight text-white mb-8 uppercase text-center">Оформление заказа</h2>
+
+
+    <form method="POST" action="{% url 'orders:checkout' %}" class="space-y-6 bg-[#1a1a1a] p-8 rounded-lg shadow-xl border border-gray-800">
+        {% csrf_token %}
+
+
+        {% if form.errors %}
+            <div class="bg-red-900 border border-red-700 text-red-100 px-4 py-3 rounded relative mb-6">
+                <strong class="font-bold">Пожалуйста, исправьте ошибки:</strong>
+                <ul class="mt-2 list-disc list-inside text-sm">
+                    {% for field in form %}
+                        {% for error in field.errors %}
+                            <li>{{ field.label }}: {{ error }}</li>
+                        {% endfor %}
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endif %}
+
+
+        <div class="bg-[#262626] p-5 rounded-lg border border-gray-700 mb-6">
+            <h3 class="text-lg font-bold text-white mb-3">Способ получения</h3>
+            <div class="flex space-x-6">
+                {% for radio in form.delivery_method %}
+                    <label class="flex items-center space-x-2 cursor-pointer text-gray-300 hover:text-white">
+                        {{ radio.tag }}
+                        <span>{{ radio.choice_label }}</span>
+                    </label>
+                {% endfor %}
+            </div>
+        </div>
+
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+                <label class="block text-sm font-medium text-gray-300 mb-2">First name</label>
+                {{ form.first_name }}
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-300 mb-2">Last name</label>
+                {{ form.last_name }}
+            </div>
+            <div class="md:col-span-2">
+                <label class="block text-sm font-medium text-gray-300 mb-2">Email</label>
+                {{ form.email }}
+            </div>
+            <div class="md:col-span-2">
+                <label class="block text-sm font-medium text-gray-300 mb-2">Company (optional)</label>
+                {{ form.company }}
+            </div>
+        </div>
+
+
+        <div id="address-fields" class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6 transition-opacity duration-300">
+            <div class="md:col-span-2">
+                <label class="block text-sm font-medium text-gray-300 mb-2">Address Line 1 *</label>
+                {{ form.address1 }}
+                {% if form.address1.errors %}<p class="text-red-500 text-xs mt-1">{{ form.address1.errors.0 }}</p>{% endif %}
+            </div>
+            <div class="md:col-span-2">
+                <label class="block text-sm font-medium text-gray-300 mb-2">Address Line 2 (optional)</label>
+                {{ form.address2 }}
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-300 mb-2">City *</label>
+                {{ form.city }}
+                {% if form.city.errors %}<p class="text-red-500 text-xs mt-1">{{ form.city.errors.0 }}</p>{% endif %}
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-300 mb-2">Country</label>
+                {{ form.country }}
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-300 mb-2">State/Province</label>
+                {{ form.province }}
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-300 mb-2">Postal Code</label>
+                {{ form.postal_code }}
+            </div>
+            <div class="md:col-span-2">
+                <label class="block text-sm font-medium text-gray-300 mb-2">Phone</label>
+                {{ form.phone }}
+            </div>
+        </div>
+
+
+        <div class="mt-8 pt-6 border-t border-gray-800">
+            <h3 class="text-lg font-bold text-white mb-4">Способ оплаты</h3>
+            <div class="bg-[#0f0f0f] border border-gray-700 rounded-lg p-4 flex items-center space-x-3 cursor-pointer hover:border-gray-500 transition-colors">
+                <input type="radio" name="payment_provider" value="yookassa" checked class="w-5 h-5 accent-[#ffcc00]">
+                <label class="text-gray-200 font-medium cursor-pointer">Банковская карта (ЮKassa)</label>
+            </div>
+        </div>
+
+
+        <div class="mt-8">
+            <button type="submit" class="w-full bg-[#ffcc00] text-black py-4 px-6 text-lg font-bold uppercase hover:bg-yellow-400 transition-colors focus:outline-none">
+                Перейти к оплате
+            </button>
+        </div>
+    </form>
+</div>
+
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const deliveryRadios = document.querySelectorAll('input[name="delivery_method"]');
+        const addressFields = document.getElementById('address-fields');
+        const address1 = document.querySelector('input[name="address1"]');
+        const city = document.querySelector('input[name="city"]');
+
+        function toggleAddressRequired() {
+            const selectedMethod = document.querySelector('input[name="delivery_method"]:checked').value;
+
+            if (selectedMethod === 'pickup') {
+                addressFields.style.opacity = '0.5';
+                if (address1) address1.required = false;
+                if (city) city.required = false;
+            } else {
+                addressFields.style.opacity = '1';
+                if (address1) address1.required = true;
+                if (city) city.required = true;
+            }
+        }
+
+        deliveryRadios.forEach(radio => {
+            radio.addEventListener('change', toggleAddressRequired);
+        });
+
+        toggleAddressRequired();
+    });
+</script>
+
+<style>
+    input[type="text"], input[type="email"], input[type="tel"] {
+        width: 100%;
+        background-color: #0f0f0f;
+        border: 1px solid #333;
+        color: #fff;
+        padding: 12px 16px;
+        border-radius: 4px;
+        transition: border-color 0.2s;
+    }
+    input[type="text"]:focus, input[type="email"]:focus, input[type="tel"]:focus {
+        outline: none;
+        border-color: #ffcc00;
+    }
+    input:read-only {
+        background-color: #222;
+        color: #888;
+        cursor: not-allowed;
+    }
+</style>
