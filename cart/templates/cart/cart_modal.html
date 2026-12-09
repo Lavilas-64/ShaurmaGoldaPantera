@@ -1,0 +1,111 @@
+<div id="cart-modal" class="fixed right-0 top-0 h-screen w-full max-w-md bg-[#1A1A1A] border-l border-[#383838] shadow-2xl z-50 transition-transform duration-300">
+    <div class="h-full flex flex-col">
+
+        <div class="flex justify-between items-center p-6 border-b border-[#383838] bg-[#1A1A1A]">
+            <h1 class="text-xl font-extrabold text-white tracking-wide uppercase">Корзина (<span id="cart-count" class="text-[#FFD000]">{{ cart.total_items }}</span>)</h1>
+            <button onclick="closeCart()" class="text-gray-400 hover:text-white transition-colors">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+        </div>
+
+
+        <div class="flex-1 overflow-y-auto p-6 custom-scrollbar">
+            <div id="cart-items" class="space-y-6">
+                {% for item in cart_items %}
+                    {% include 'cart/cart_item.html' %}
+                {% empty %}
+                    <div class="text-center py-20 text-gray-500">
+                        <svg class="mx-auto h-16 w-16 text-gray-600 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
+                        <p class="text-lg font-medium text-gray-300 mb-4">Корзина пуста</p>
+                        <button onclick="closeCart()" class="btn-yellow px-6 py-2 text-sm uppercase">Продолжить покупки</button>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+
+        <div id="cart-summary" class="border-t border-[#383838] p-6 bg-[#262626]">
+            {% if cart_items %}
+                {% include 'cart/cart_summary.html' %}
+            {% else %}
+                <div class="text-center text-gray-500">
+                    <p>Корзина пуста</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+
+<div id="cart-overlay" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-40 transition-all duration-300"></div>
+
+<style>
+    #cart-overlay {
+        opacity: 0;
+        visibility: hidden;
+    }
+    #cart-overlay.open {
+        opacity: 1;
+        visibility: visible;
+    }
+    #cart-overlay.closed {
+        opacity: 0;
+        visibility: hidden;
+    }
+
+
+    .custom-scrollbar::-webkit-scrollbar {
+        width: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+        background: transparent;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+        background-color: #383838;
+        border-radius: 10px;
+    }
+</style>
+
+<script>
+
+    function openCart() {
+        const modal = document.getElementById('cart-modal');
+        const overlay = document.getElementById('cart-overlay');
+        if (modal && overlay) {
+            modal.classList.remove('closed');
+            modal.classList.add('open');
+            overlay.classList.remove('closed');
+            overlay.classList.add('open');
+        }
+    }
+
+    function closeCart() {
+        const modal = document.getElementById('cart-modal');
+        const overlay = document.getElementById('cart-overlay');
+        if (modal && overlay) {
+            modal.classList.remove('open');
+            modal.classList.add('closed');
+            overlay.classList.remove('open');
+            overlay.classList.add('closed');
+            setTimeout(() => {
+                const container = document.getElementById('cart-container');
+                if (container) {
+                    container.innerHTML = '';
+                }
+            }, 300);
+        }
+    }
+
+    document.addEventListener('htmx:afterSwap', function(evt) {
+        if (evt.detail.elt.id === 'cart-modal') {
+            openCart();
+        }
+    });
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const modal = document.getElementById('cart-modal');
+        if (modal) {
+            openCart();
+        }
+    });
+</script>

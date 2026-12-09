@@ -1,0 +1,57 @@
+<div class="cart-item pb-6 border-b border-[#383838] last:border-0" id="cart-item-{{ item.id }}">
+    <div class="flex gap-4">
+
+        <div class="w-24 h-24 flex-shrink-0 bg-[#262626] rounded-lg overflow-hidden border border-[#383838]">
+            {% if item.product.main_image %}
+                <img src="{{ item.product.main_image.url }}" alt="{{ item.product.name }}" class="w-full h-full object-cover">
+            {% else %}
+                <div class="w-full h-full flex items-center justify-center text-xs text-gray-500">Нет фото</div>
+            {% endif %}
+        </div>
+
+
+        <div class="flex-1 flex flex-col justify-between">
+            <div>
+                <div class="flex justify-between items-start">
+                    <h3 class="font-bold text-sm text-white uppercase leading-tight">{{ item.product.name }}</h3>
+                    <button class="text-gray-500 hover:text-red-400 transition-colors"
+                            hx-post="{% url 'cart:remove_item' item.id %}"
+                            hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
+                            hx-target="#cart-modal"
+                            hx-swap="outerHTML"
+                            hx-confirm="Удалить этот товар из корзины?">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                    </button>
+                </div>
+                <p class="text-xs text-gray-400 mt-1">ЦВЕТ: {{ item.product.color|upper }}</p>
+                <p class="text-xs text-gray-400">РАЗМЕР: <span class="text-white font-medium">{{ item.product_size.size.name }}</span></p>
+            </div>
+
+            <div class="flex justify-between items-end mt-4">
+                <p class="font-bold text-[#FFD000] text-lg">{{ item.product.price }} ₽</p>
+
+
+                <div class="flex items-center bg-[#262626] rounded-lg border border-[#383838] overflow-hidden">
+                    <button class="w-8 h-8 flex items-center justify-center text-gray-400 hover:text-white hover:bg-[#333] transition-colors"
+                            hx-post="{% url 'cart:update_item' item.id %}"
+                            hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
+                            hx-vals='{"quantity": "{{ item.quantity|add:-1 }}"}'
+                            hx-target="#cart-modal"
+                            hx-swap="outerHTML"
+                            {% if item.quantity <= 1 %}disabled class="opacity-50 cursor-not-allowed w-8 h-8 flex items-center justify-center text-gray-600"{% endif %}>
+                        −
+                    </button>
+                    <span class="w-10 text-center text-sm font-bold text-white bg-[#1A1A1A] h-8 flex items-center justify-center border-x border-[#383838]">{{ item.quantity }}</span>
+                    <button class="w-8 h-8 flex items-center justify-center text-gray-400 hover:text-white hover:bg-[#333] transition-colors"
+                            hx-post="{% url 'cart:update_item' item.id %}"
+                            hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
+                            hx-vals='{"quantity": "{{ item.quantity|add:1 }}"}'
+                            hx-target="#cart-modal"
+                            hx-swap="outerHTML">
+                        +
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,16 @@
+<div class="pt-2">
+    <div class="flex justify-between items-center mb-6">
+        <span class="text-sm font-bold text-gray-400 uppercase tracking-wider">Итого:</span>
+        <span class="text-2xl font-extrabold text-white">{{ cart.subtotal|floatformat:2 }} ₽</span>
+    </div>
+
+    <a href="{% url 'orders:checkout' %}"
+       hx-get="{% url 'orders:checkout' %}"
+       hx-target="#main-content"
+       hx-push-url="true"
+       onclick="closeCart()"
+       class="btn-yellow w-full flex justify-center items-center gap-2 py-4 px-6 text-sm font-extrabold uppercase rounded-lg shadow-[0_4px_15px_rgba(255,208,0,0.2)] transition-transform hover:-translate-y-0.5">
+        Перейти к оплате
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
+    </a>
+</div>
